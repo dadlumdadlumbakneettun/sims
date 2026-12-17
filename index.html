@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>KICK PIXEL SYSTEM: FINAL</title>
+    <script src="https://js.pusher.com/8.2.0/pusher.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ODA SEÇİM EKRANI -->
+<div id="room-selection-screen">
+    <h1>EVINI DOSE</h1>
+    <div class="rooms-container">
+        <div class="room-item" onclick="openRoom('salon')">
+            <canvas id="canvas-salon" width="160" height="160"></canvas>
+            <div class="room-name">SALON</div>
+        </div>
+        <div class="room-item" onclick="openRoom('banyo')">
+            <canvas id="canvas-banyo" width="160" height="160"></canvas>
+            <div class="room-name">BANYO</div>
+        </div>
+        <div class="room-item" onclick="openRoom('çatı')">
+            <canvas id="canvas-cati" width="160" height="160"></canvas>
+            <div class="room-name">CATI</div>
+        </div>
+    </div>
+    <div class="command-hint">!salon [RENK] [ESYA] | !duvar [RENK] | !salon duvar [RENK]</div>
+</div>
+
+<!-- ODA + ÇARK EKRANI -->
+<div id="wheel-screen">
+    <!-- SOL PANEL: KATILIMCILAR + TÜM EŞYALAR (TEST) -->
+    <div class="side-panel" id="left-panel">
+        <div id="participants-section">
+            <div class="panel-header">
+                <button id="back-btn" onclick="goBack()">&lt; GERI</button>
+                <h3>KATILIMCILAR [<span id="list-count">0</span>]</h3>
+                <div class="manual-add-box">
+                    <input type="text" id="manual-item-input" placeholder="mavi tv, kombi..." onkeydown="if(event.key==='Enter') manualAdd()">
+                    <button onclick="manualAdd()">+</button>
+                </div>
+            </div>
+            <div class="scroll-area" id="wheel-items-list"></div>
+        </div>
+
+        <div id="test-catalog-section">
+            <div class="catalog-header">
+                <h3>TUM ESYALAR [<span id="catalog-count">0</span>]</h3>
+                <button class="mini-test-btn" onclick="testRandomItem()">RASTGELE</button>
+            </div>
+            <div id="color-picker-bar"></div>
+            <div class="scroll-area" id="all-items-catalog"></div>
+        </div>
+    </div>
+
+    <!-- ORTA PANEL: BÜYÜK ODA (ZOOM, PAN & DUVAR RENGİ) -->
+    <div id="center-panel">
+        <div id="room-toolbar">
+            <div id="room-title-badge">ODA: <span id="active-room-name">SALON</span> [<span id="placed-count">0</span>]</div>
+            <div class="toolbar-actions">
+                <button class="tool-btn" id="btn-zoom-reset" title="Yakinlastirmayi Sifirla" onclick="resetRoomZoom()">1.0x</button>
+                <button class="tool-btn mode-btn" id="btn-mode-lock" onclick="toggleRoomMode('lock')">KILITLE</button>
+                <button class="tool-btn mode-btn" id="btn-mode-delete" onclick="toggleRoomMode('delete')">SIL</button>
+                <button class="tool-btn" onclick="undoLastPlaced()">GERI AL</button>
+                <button class="tool-btn danger" onclick="clearActiveRoom()">TEMIZLE</button>
+            </div>
+        </div>
+
+        <div id="active-room-viewport">
+            <div id="active-room-stage">
+                <canvas id="activeRoomCanvas" width="160" height="160"></canvas>
+            </div>
+        </div>
+
+        <div id="center-bottom-ui">
+            <div id="wall-color-dock">
+                <span class="wall-dock-label">DUVAR:</span>
+                <div id="wall-color-swatches"></div>
+                <input type="color" id="wall-color-custom" title="Ozel Duvar Rengi Sec" value="#80a3b0" oninput="setRoomWallColor(currentRoom, this.value)">
+                <div class="wall-test-box">
+                    <input type="text" id="wall-test-input" placeholder="!duvar pembe..." onkeydown="if(event.key==='Enter') testWallColorCommand()">
+                    <button onclick="testWallColorCommand()">BOYA</button>
+                </div>
+            </div>
+            <div id="mode-hint-bar"></div>
+        </div>
+
+        <div id="winner-modal" onclick="closeModal()">
+            <span class="winner-label">*** KAZANAN ***</span>
+            <div id="winner-text">???</div>
+            <span class="winner-sub">ODAYA YERLESTIRILDI!</span>
+        </div>
+    </div>
+
+    <!-- SAĞ PANEL: KÜÇÜK GÜZEL ÇARK + KAZANANLAR -->
+    <div class="side-panel" id="right-panel">
+        <div id="wheel-section">
+            <div class="wheel-header">
+                <h3>CEVIR &amp; DOSE</h3>
+            </div>
+            <div id="wheel-container">
+                <div id="pointer"></div>
+                <canvas id="wheelCanvas" width="260" height="260"></canvas>
+            </div>
+            <button id="spin-btn" onclick="spinWheel()">CEVIR</button>
+        </div>
+
+        <div class="panel-header winners-header">
+            <h3 style="color: #f0f;">KAZANANLAR</h3>
+        </div>
+        <div class="scroll-area" id="winner-list-ui"></div>
+    </div>
+</div>
+
+<div id="chat-status">SISTEM BEKLENIYOR...</div>
+
+<!-- SCRİPTLER (YAN YANA) -->
+<script src="main.js"></script>
+<script src="items.js"></script>
+<script src="room-salon.js"></script>
+<script src="room-banyo.js"></script>
+<script src="room-cati.js"></script>
+</body>
+</html>
